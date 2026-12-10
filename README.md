@@ -1,5 +1,7 @@
 # Beam Geometry Lab
 
+Website: <https://jliu-science.github.io/beam-geometry-lab/>
+
 Interactive pages on powder X-ray diffraction optics (Soller slits, divergence slits,
 beam masks, sample illumination) and a sample illumination calculator for any
 Bragg–Brentano instrument.
