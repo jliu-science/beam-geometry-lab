@@ -47,7 +47,23 @@
   }
   function fmt(v, p) { return isFinite(v) ? v.toFixed(p === undefined ? 2 : p) : '—'; }
 
-  document.addEventListener('DOMContentLoaded', function () { initRanges(); initDrawers(); });
+  // Contact address is assembled at run time so it is not in the HTML source.
+  function initMail() {
+    document.querySelectorAll('a.js-mail').forEach(function (a) {
+      a.href = 'mailto:' + a.dataset.u + '@' + a.dataset.d;
+    });
+  }
+
+  function initCite() {
+    var b = document.getElementById('citeCopy');
+    if (!b) return;
+    b.addEventListener('click', function () {
+      var t = document.getElementById('cite-text').textContent.replace(/\s+/g, ' ').trim();
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); }, function () {});
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () { initRanges(); initDrawers(); initCite(); initMail(); });
 
   window.UI = { initRanges: initRanges, paintRange: paintRange, reduceMotion: reduceMotion, el: el, path: path, dim: dim, n: n, fmt: fmt };
 })();
