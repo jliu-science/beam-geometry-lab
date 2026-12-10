@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fixed, programmable and automatic DS · Beam Geometry Lab</title>
+  <title>Fixed and automatic DS · Beam Geometry Lab</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
   <link rel="stylesheet" href="assets/look.css?v=15">
@@ -29,16 +29,16 @@
 
   <main class="wrap">
     <header class="page-head">
-      <h1>Fixed, programmable and automatic DS</h1>
+      <h1>Fixed and automatic DS</h1>
     </header>
 
     <section class="section" aria-label="One scan, two kinds of slit">
-      <p>Drag 2θ: the fixed slit's spot shrinks as the beam steepens; the programmable slit widens to hold L until it reaches its largest opening.</p>
+      <p>Drag 2θ: the fixed slit's spot shrinks as the beam steepens; the automatic slit widens to hold L until it reaches its largest opening.</p>
       <figure class="vp" style="margin:20px 0 0">
         <div class="status" id="pds-status"><span id="pds-status-text">—</span><span class="msg" id="pds-message"></span><a class="vp-jump" href="#anti-scatter">Matching the anti-scatter slit ↓</a></div>
         <svg id="pds-svg" viewBox="0 0 960 414" role="img" aria-labelledby="pds-title pds-desc">
-          <title id="pds-title">Fixed and programmable divergence slit across a scan</title>
-          <desc id="pds-desc">Left: a fixed DS at the current scan angle; its irradiated length falls as the angle rises. Right: a programmable DS opened to keep the irradiated length at the target. Bottom: irradiated length across the whole scan for both; the programmable curve stays flat until the slit reaches its largest opening.</desc>
+          <title id="pds-title">Fixed and automatic divergence slit across a scan</title>
+          <desc id="pds-desc">Left: a fixed DS at the current scan angle; its irradiated length falls as the angle rises. Right: an automatic DS opened to keep the irradiated length at the target. Bottom: irradiated length across the whole scan for both; the automatic curve stays flat until the slit reaches its largest opening.</desc>
         </svg>
         <div class="vp-ctl">
           <div class="field">
@@ -55,15 +55,15 @@
             <div class="seg" id="p-fixed" role="radiogroup" aria-label="Fixed divergence slit"></div>
           </div>
           <div class="field">
-            <label class="field-label" for="p-max"><span>Largest programmable opening<span class="tip" tabindex="0" data-tip="A demonstration value, not tied to any instrument. Real limits depend on the instrument.">?</span></span><span class="num"><span id="p-max-out">2.00</span>°</span></label>
+            <label class="field-label" for="p-max"><span>Largest automatic opening<span class="tip" tabindex="0" data-tip="A demonstration value, not tied to any instrument. Real limits depend on the instrument.">?</span></span><span class="num"><span id="p-max-out">2.00</span>°</span></label>
             <input class="range" id="p-max" type="range" min="0.2" max="4" step="0.01" value="2">
           </div>
         </div>
         <dl class="readout fine">
           <div><dt>ω</dt><dd id="r-omega">—</dd></div>
           <div><dt>Fixed · L</dt><dd id="r-fixed-l">—</dd></div>
-          <div><dt>Programmable · opening</dt><dd id="r-alpha">—</dd></div>
-          <div><dt>Programmable · L</dt><dd id="r-prog-l">—</dd></div>
+          <div><dt>Automatic · opening</dt><dd id="r-alpha">—</dd></div>
+          <div><dt>Automatic · L</dt><dd id="r-prog-l">—</dd></div>
           <div><dt>Opening rises</dt><dd id="r-range">—</dd></div>
         </dl>
         <p class="vp-foot">R = 250 mm (teaching value), point source, flat sample, ω = 2θ/2; lengths to scale, angles exaggerated. The largest opening is a demonstration setting, not an instrument limit. Instrument software uses its own calibrated relation. Variable-opening data need an intensity correction before comparison with fixed-slit data, which instrument software normally applies.</p>
@@ -122,7 +122,7 @@
   </footer>
 
   <script src="assets/ui.js?v=13"></script>
-  <script src="slits.js?v=12"></script>
+  <script src="slits.js?v=13"></script>
   <script src="assets/suite-drawer.js?v=5" defer></script>
 </body>
 </html>

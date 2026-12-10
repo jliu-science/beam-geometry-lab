@@ -26,7 +26,7 @@
     return (lo + hi) / 2;
   }
 
-  /* ───────── fixed vs programmable ───────── */
+  /* ───────── fixed vs automatic ───────── */
   const FIXED = [[0.125, '1/8'], [0.25, '1/4'], [0.5, '1/2'], [1, '1']];
   let fixedDS = 0.25;
   const seg = $('p-fixed');
@@ -68,7 +68,7 @@
     const o = [], k = 7.6, Y0 = 176;
     sideView(o, 240, Y0, omega, eFix, target, k, 't-dim', 'Fixed DS', `opening ${fixedDS}° at every angle`);
     o.push(E('path', { d: 'M480 30V214', class: 's-hair' }));
-    sideView(o, 720, Y0, omega, eProg, target, k, capped ? 't-over' : 't-safe', 'Programmable DS · automatic',
+    sideView(o, 720, Y0, omega, eProg, target, k, capped ? 't-over' : 't-safe', 'Automatic DS',
       capped ? `at its largest opening ${maxA.toFixed(2)}° · needs ${need.toFixed(2)}°` : `opened to ${need.toFixed(3)}° for L = ${target.toFixed(1)} mm`);
 
     // L across the scan
@@ -96,7 +96,7 @@
     o.push(E('path', { d: P(fx), class: 's-beam', 'stroke-width': 1.6 }));
     o.push(E('path', { d: P(px), class: 's-safe', 'stroke-width': 2 }));
     o.push(E('text', { x: n(fx[6][0] + 8), y: n(Math.max(fx[6][1], gy1 + 16)), class: 't-beam', style: 'font-size:11px' }, 'fixed'));
-    o.push(E('text', { x: n(X(40)), y: n(Y(target) - 8), class: 't-safe', style: 'font-size:11px' }, 'programmable'));
+    o.push(E('text', { x: n(X(40)), y: n(Y(target) - 8), class: 't-safe', style: 'font-size:11px' }, 'automatic'));
     o.push(E('path', { d: `M${n(X(tth))} ${gy1 - 6}V${gy0}`, class: 's-dim', 'stroke-dasharray': '3 3' }));
     o.push(E('circle', { cx: n(X(tth)), cy: n(Y(Number.isFinite(Lfix) ? Lfix : Lmax)), r: 4, class: 'f-beam' }));
     o.push(E('circle', { cx: n(X(tth)), cy: n(Y(Lprog)), r: 4, class: capped ? 'f-over' : 'f-safe' }));
@@ -115,7 +115,7 @@
     $('r-range').innerHTML = `${aLo.toFixed(3)} → ${Math.min(aHi, maxA).toFixed(2)}<small>°${aHi > maxA ? ' · capped' : ''} · 2–150°</small>`;
     const st = $('pds-status');
     st.className = 'status ' + (capped ? 'warn' : 'ok');
-    $('pds-status-text').textContent = capped ? 'Largest opening reached' : 'Programmable DS holds L';
+    $('pds-status-text').textContent = capped ? 'Largest opening reached' : 'Automatic DS holds L';
     $('pds-message').textContent = capped
       ? `Needs ${need.toFixed(2)}° > ${maxA.toFixed(2)}°; L falls to ${f2(Lprog)} mm`
       : `Fixed ${lab}° gives ${Number.isFinite(Lfix) ? f2(Lfix) + ' mm' : 'no intercept'} at this angle`;
