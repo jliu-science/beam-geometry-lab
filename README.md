@@ -1,4 +1,4 @@
-# PXRD Optics
+# Beam Geometry Lab
 
 Interactive pages on powder X-ray diffraction optics (Soller slits, divergence slits,
 beam masks, sample illumination) and a sample illumination calculator for any

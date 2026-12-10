@@ -1,4 +1,4 @@
-/* PXRD Optics — small shared UI helpers (no dependencies) */
+/* Beam Geometry Lab — small shared UI helpers (no dependencies) */
 (function () {
   'use strict';
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
