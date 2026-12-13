@@ -138,3 +138,20 @@ main .vp .vp-hint{top:12px}
  .scan .rate{grid-row:1;grid-column:3;font-size:0;gap:0}
  .scan output{grid-row:2}
 }
+
+/* Desktop workspace */
+@media (min-width: 1024px) {
+  main .hero, main .page-head {padding:12px 0 8px}
+  main .hero h1 {font-size:30px}
+  main .page-head h1 {font-size:25px;line-height:1.2}
+  main .section:has(>figure.vp) {padding-top:8px;margin-top:4px}
+  main .section h2 {font-size:22px;line-height:1.2}
+  main .section > p {margin-block:6px 10px;line-height:1.4}
+  main .controls {font-size:14px}
+  main .controls fieldset {padding-block:8px}
+  main .controls input:not([type=range]), main .controls select {font-size:14px;padding-block:5px}
+  #mk-svg, #sol-svg, #arc-svg {max-height:43vh}
+  #pds-svg, #as-svg {max-height:48vh}
+  #g-svg {max-height:51vh}
+  #ds-svg {max-height:58vh}
+}

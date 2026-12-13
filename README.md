@@ -12,4 +12,4 @@ actual instrument.
 
 The site is static HTML, CSS and JavaScript; open `index.html` in a browser.
 
-© 2026 jie. All rights reserved. See [LICENSE](LICENSE).
+© 2026 J. Liu. All rights reserved. See [LICENSE](LICENSE).
