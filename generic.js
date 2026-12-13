@@ -10,6 +10,7 @@
      Point source at R, flat sample on the goniometer axis, straight rays (same relation as the
      divergence-slit page). Returns Infinity when the far ray no longer meets the sample. */
   function irradiatedLength(R, alphaDeg, omegaDeg) {
+    if (alphaDeg >= 2 * omegaDeg) return Infinity;
     var c = 1 / Math.tan(rad(alphaDeg) / 2), s = Math.sin(rad(omegaDeg)), k = Math.cos(rad(omegaDeg));
     var near = R / (s * c + k), far = R / (s * c - k);
     if (!(far > 0) || !isFinite(far)) return Infinity;
@@ -84,7 +85,7 @@
     if (!(v.D > 0)) return e('Enter a sample diameter D greater than zero.');
     if (!(v.start > 0) || !(v.stop >= v.start) || !(v.stop < 180)) return e('Enter scan angles with 0° < start ≤ stop < 180°.');
     if (!(v.source > 0)) return e('Enter a source length greater than zero.');
-    if (!(v.soller > 0)) return e('Enter a Soller acceptance α greater than zero (without a Soller slit this model does not apply).');
+    if (!(v.soller > 0 && v.soller < Math.PI)) return e('Enter a Soller acceptance α between 0 and π radians (without a Soller slit this model does not apply).');
     for (var i = 0; i < v.masks.length; i++) {
       var m = v.masks[i];
       if (!(m.m > 0)) return e('Enter a mask opening greater than zero.');
@@ -96,7 +97,7 @@
       if (!(v.ds > 0)) return e('Enter a DS opening greater than zero.');
       dsStart = dsStop = v.ds;
       L = irradiatedLength(v.R, v.ds, wStart); Lstop = irradiatedLength(v.R, v.ds, wStop);
-      if (!isFinite(L)) return e('At this start angle the DS opening is wider than 2ω: the beam no longer meets a flat sample.');
+      if (!isFinite(L)) return e('At this start angle the DS opening must be less than 2ω for a finite footprint.');
     } else {
       if (!(v.target > 0)) return e('Enter a target irradiated length greater than zero.');
       if (!(v.dsMax > 0)) return e('Enter the largest DS opening greater than zero.');
@@ -185,7 +186,10 @@
     svg.querySelectorAll(':scope > :not(title)').forEach(function (x) { x.remove(); });
     if (!r) return;
     var D = v.D, L = r.L, F = r.F, W = r.W;
-    var cx = 270, cy = 168, s = 236 / Math.max(D, r.diag, 1), rr = D * s / 2, hl = L * s / 2, hf = F * s / 2, hw = W * s / 2;
+    // Keep a common scale for typical samples. For unbounded inputs,
+    // zoom out in explicit steps and label the field of view.
+    var span = 40 * Math.pow(2, Math.ceil(Math.log2(Math.max(40, D, L, F) / 40)));
+    var cx = 270, cy = 168, s = 236 / span, rr = D * s / 2, hl = L * s / 2, hf = F * s / 2, hw = W * s / 2;
     var box = function (h, extra) { return E('rect', Object.assign({ x: n(cx - hl), y: n(cy - h), width: n(2 * hl), height: n(2 * h) }, extra)); };
     var below = Math.max(rr, hf), right = Math.max(rr, hl);
     svg.insertAdjacentHTML('beforeend', [
@@ -198,13 +202,15 @@
       box(hf, { class: r.fits ? 's-beam' : 's-over', fill: 'none', 'stroke-width': 1.4 }),
       E('path', { d: 'M' + n(cx - hl) + ' ' + n(cy + hf) + 'L' + n(cx + hl) + ' ' + n(cy - hf), class: r.fits ? 's-dim' : 's-over', 'stroke-dasharray': '2 4' }),
       E('path', { d: 'M28 ' + cy + 'H62', class: 's-beam', 'stroke-width': 1.2 }), E('path', { d: 'M62 ' + cy + 'l-6 -3.5v7z', class: 'f-beam' }),
+      E('path', { d: 'M20 45V39H79V45', class: 's-dim' }),
+      E('text', { x: 20, y: 31, class: 't-dim' }, (span / 4) + ' mm'),
       E('text', { x: 28, y: cy - 10, class: 't-dim' }, 'beam'),
       UI.dim(n(cx - hl), n(cy + below + 18), n(cx + hl), n(cy + below + 18)),
       E('text', { x: cx, y: n(cy + below + 36), 'text-anchor': 'middle' }, '<tspan class="t-sym" style="font-size:15px">L</tspan><tspan dx="6" class="t-num">' + f2(L) + '</tspan>'),
       UI.dim(n(cx + right + 20), n(cy - hf), n(cx + right + 20), n(cy + hf)),
       E('text', { x: n(cx + right + 30), y: cy + 5 }, '<tspan class="t-sym" style="font-size:15px">F</tspan><tspan dx="6" class="t-num">' + f2(F) + '</tspan>'),
       E('text', { x: n(cx + right + 30), y: cy + 24, class: 't-dim' }, 'W ' + f2(W)),
-      E('text', { x: cx, y: n(cy - rr - 18), 'text-anchor': 'middle' }, '<tspan class="t-sym" style="font-size:15px">D</tspan><tspan dx="6" class="t-num">' + f2(D) + '</tspan>')
+      E('text', { x: cx, y: n(cy - below - 18), 'text-anchor': 'middle' }, '<tspan class="t-sym" style="font-size:15px">D</tspan><tspan dx="6" class="t-num">' + f2(D) + '</tspan>')
     ].join(''));
   }
 

@@ -1,0 +1,136 @@
+(() => {
+  const $ = s => document.querySelector(s);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const svg = $('#bp-svg');
+  if (svg) {
+    const slider = $('.scan input'), button = $('.scan button');
+    const parts = svg.parts.map(([id, side, radius]) => {
+      const g = svg.querySelector('[data-comp="'+id+'"],[data-part="'+id+'"]');
+      const {e:x,f:y}=g.firstElementChild.transform.baseVal.consolidate().matrix;
+      return {g,side,radius,x,y};
+    });
+    const paths = [...svg.querySelectorAll(':scope > path')];
+    const [fanA,fanB,edgesA,edgesB,line,flow] = paths;
+    const arc = paths.slice(-2);
+    const exit = line.cloneNode();
+    line.after(exit);
+    const moving = svg.querySelector('.flow'), returnFlow = moving?.cloneNode();
+    if (moving) moving.after(returnFlow);
+    for (const el of [fanB, edgesB, exit, returnFlow]) if(el) el.style.setProperty('--o-beam','#48ceb8');
+    const draw = () => {
+      const t = +slider.value, rad = t*Math.PI/180, c=Math.cos(rad), s=Math.sin(rad);
+      const xy = (side,r) => [600+side*r*c,388-r*s];
+      for (const {g,side,radius,x,y} of parts) {
+        const [u,v] = xy(side,radius);
+        g.setAttribute('transform','translate('+(u-x)+' '+(v-y)+')');
+        g.firstElementChild.setAttribute('transform','translate('+x+' '+y+') rotate('+(-side*t)+')');
+      }
+      const a = xy(-1,491), b=xy(1,493);
+      // Slits are 168 units from the sample. Leave room for the ray stroke
+      // within each four-unit half opening, including the blade thickness.
+      const slope = 3.2 / (493 - 168 + 4);
+      const l = [600-491*slope/(s+c*slope),388];
+      const r = [600+491*slope/(s-c*slope),388];
+      const set = (el,d) => el?.setAttribute('d',d);
+      set(fanA,'M'+a+'L'+l+'L'+r+'Z');
+      set(fanB,'M'+l+'L'+r+'L'+b+'Z');
+      set(edgesA,'M'+l+'L'+a+'L'+r);
+      set(edgesB,'M'+l+'L'+b+'L'+r);
+      for(const el of [line,moving]) set(el,'M'+a+'L600 388');
+      for(const el of [exit,returnFlow]) set(el,'M600 388L'+b);
+      set(arc[0],'M508 388A92 92 0 0 1 '+xy(-1,92));
+      set(arc[1],'M'+xy(1,92)+'A92 92 0 0 1 692 388');
+      $('.scan output').textContent='θ '+t.toFixed(1)+'°  ·  2θ '+(2*t).toFixed(1)+'°';
+    };
+    const speed=$('.rate select');
+    const min=+slider.min, max=+slider.max;
+    let active=false, angle=min, last=0, id, resetAt=0;
+    function frame(now){
+      if(!active) return;
+      const dt=Math.min(80,now-last);
+      last=now;
+      if(resetAt){
+        const elapsed=now-resetAt;
+        if(elapsed>=600 && angle===max){
+          svg.style.visibility=slider.style.visibility=$('.scan output').style.visibility='hidden';
+          angle=min;
+          slider.value=min;
+          draw();
+        }
+        if(elapsed>=850){
+          reveal();
+          resetAt=0;
+        }
+      }else{
+        angle=Math.min(max,angle+dt*0.002*Number(speed.value));
+        slider.value=angle;
+        draw();
+        if(angle===max)resetAt=now;
+      }
+      id=requestAnimationFrame(frame);
+    }
+    function reveal(){
+      svg.style.visibility=slider.style.visibility=$('.scan output').style.visibility='';
+    }
+    function play(on){
+      cancelAnimationFrame(id);
+      reveal();
+      resetAt=0;
+      active=on;
+      button.textContent=on?'Pause':'Play';
+      svg.classList.toggle('paused',!on);
+      last=performance.now();
+      if(on) id=requestAnimationFrame(frame);
+    }
+    slider.oninput=()=>{play(false);angle=+slider.value;draw()};
+    button.onclick=()=>play(!active);
+    draw(); play(!reduced);
+    for(const a of document.querySelectorAll('.path a[data-comp]')){
+      const link=document.createElement('a');
+      link.href=a.href;
+      link.textContent=({'ds as':'Fixed vs auto',sample:'Sample fit',ds:'Divergence',mask:'Masks'})[a.dataset.comp]||'Soller slits';
+      $('.parts').append(link);
+    }
+  }
+  const angle=$('#p-tth');
+  if(angle){
+    const run=document.createElement('button');
+    run.className='sweep'; run.textContent='Run scan';
+    angle.closest('.field').prepend(run);
+    let timer;
+    function stop(){clearInterval(timer);timer=null;run.textContent='Run scan'}
+    angle.addEventListener('input',e=>{if(e.isTrusted)stop()});
+    run.onclick=()=>{
+      if(timer)return stop();
+      run.textContent='Pause';
+      if(+angle.value>=150) angle.value=2;
+      timer=setInterval(()=>{
+        angle.value=+angle.value+0.5;
+        angle.dispatchEvent(new Event('input',{bubbles:true}));
+        if(+angle.value>=150)stop();
+      },55);
+    };
+  }
+  const head=$('.page-head');
+  if(head?.querySelector('p')){
+    const d=document.createElement('details');
+    d.innerHTML='<summary>How it works</summary>';
+    d.append(...head.querySelectorAll(':scope > p'));
+    head.append(d);
+  }
+  if(!sessionStorage.getItem('beam-tip') && matchMedia('(orientation:portrait) and (max-width:700px)').matches){
+    const tip=document.createElement('button');
+    tip.className='rotate-tip';tip.textContent='↻  Rotate for a wider view     ×';
+    document.querySelector('main').prepend(tip);
+    tip.onclick=()=>tip.remove();
+    sessionStorage.setItem('beam-tip','1');
+  }
+})();
+for(const tip of document.querySelectorAll('.tip')){
+  const place=()=>{
+    const r=tip.getBoundingClientRect(), edge=Math.min(125,innerWidth*.4)+16;
+    tip.style.setProperty('--tip-x',Math.max(edge,Math.min(innerWidth-edge,r.left+r.width/2))-r.left+'px');
+  };
+  tip.addEventListener('focus',place);
+  tip.addEventListener('mouseenter',place);
+}

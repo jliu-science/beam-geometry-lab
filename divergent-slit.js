@@ -59,14 +59,14 @@
     if (!finite) {
       status.classList.add('bad');
       $('status-text').textContent = 'Beam not intercepted';
-      $('message').textContent = 'ω is smaller than half the opening: the lower limiting ray misses the sample plane.';
+      $('message').textContent = 'At or below half the opening, the shallowest ray does not intersect the sample plane.';
     } else if (oNear > 0 || oFar > 0) {
       status.classList.add('bad');
       $('status-text').textContent = `Beyond the sample by ${f2(oNear + oFar)} mm`;
       $('message').textContent = 'The beam reaches the holder at this angle. Use a smaller DS or start higher.';
     } else {
       status.classList.add('ok');
-      $('status-text').textContent = 'Within the sample';
+      $('status-text').textContent = 'Fits along the beam';
       $('message').textContent = `L ${f2(L)} mm ≤ ${S.toFixed(1)} mm · weak tails may extend farther`;
     }
     draw(e, S, omega, finite);
@@ -76,8 +76,10 @@
     const svg = $('ds-svg');
     svg.querySelectorAll(':scope > :not(title):not(desc)').forEach(x => x.remove());
     const cx = 330, Y0 = 232, TY = 410, hs = S / 2;
-    const reach = finite ? Math.max(hs, e.near, e.far) : Math.max(hs * 1.6, e.near);
-    const k = Math.min(286 / reach, 92 / hs);
+    // Fit the full sample slider range, never the current sample. Leave
+    // clearance between the near edge and the fixed slit plane.
+    const maxHalfSample = Number($('ds-sample').max) / 2;
+    const k = Math.min(92 / maxHalfSample, 120 / e.near, finite ? 286 / e.far : Infinity);
     const xN = cx - e.near * k, xF = finite ? cx + e.far * k : 640;
     const w = (6 + 0.85 * omega) * Math.PI / 180, Dp = 300;   // incidence drawn exaggerated; lengths to scale
     const src = [cx - Dp * Math.cos(w), Y0 - Dp * Math.sin(w)];
@@ -88,14 +90,24 @@
     o.push(E('path', { d: P([src, [xN, Y0], [Math.min(xF, 640), Y0]], true), class: 'f-beam', opacity: .16 }));
     o.push(E('path', { d: P([src, [xN, Y0]]) + P([src, [Math.min(xF, 640), Y0]]), class: 's-beam', 'stroke-width': 1.3 }));
     o.push(E('path', { d: P([src, [cx, Y0]]), class: 's-beam', 'stroke-width': 1, 'stroke-dasharray': '4 4', opacity: .6 }));
-    // DS blades at 40 % of the way, perpendicular to the central ray, just outside the fan
-    const t = 0.33, px = src[0] + (cx - src[0]) * t, py = src[1] + (Y0 - src[1]) * t;
-    const aN = Math.atan2(Y0 - src[1], xN - src[0]), aF = Math.atan2(Y0 - src[1], Math.min(xF, 640) - src[0]);
-    const half = Math.max(Math.abs(aN - aF) / 2 * Dp * t, 1.5);
-    const nx = -Math.sin(w), ny = -Math.cos(w);  // unit normal to the central ray (pointing up-left)
-    const blade = (sgn) => P([[px + nx * sgn * (half + 1), py + ny * sgn * (half + 1)], [px + nx * sgn * (half + 13), py + ny * sgn * (half + 13)]]);
-    o.push(E('path', { d: blade(1) + blade(-1), class: 's-metal', 'stroke-width': 6, 'stroke-linecap': 'round' }));
-    o.push(E('text', { x: n(px + nx * 26 - 4), y: n(py + ny * 26 - 4), 'text-anchor': 'end' }, 'DS'));
+    // Intersect each drawn ray with a plane normal to the central ray.
+    // The exaggerated side view makes the two offsets asymmetric.
+    const c = Math.cos(w), s = Math.sin(w);
+    const depth = Dp * 0.33;
+    const px = src[0] + depth * c, py = src[1] + depth * s;
+    const point = offset => [px + s * offset, py - c * offset];
+    const edge = x => depth * (x - cx) * s / (Dp + (x - cx) * c);
+    // Include the rounded cap and ray width, measured normal to each ray.
+    const tip = (x, sign) => {
+      const offset = edge(x);
+      return offset + sign * 4.5 * Math.hypot(1, offset / depth);
+    };
+    const upper = tip(Math.min(xF, 640), 1), lower = tip(xN, -1);
+    const length = Math.min(12, (Y0 - py - 6) / c + lower);
+    const blades = P([point(upper), point(upper + 12)]) + P([point(lower), point(lower - length)]);
+    o.push(E('path', { d: blades, class: 's-metal', 'stroke-width': 6, 'stroke-linecap': 'round' }));
+    const label = point(upper + 12);
+    o.push(E('text', { x: n(label[0]), y: n(label[1] - 8), 'text-anchor': 'middle' }, 'DS'));
     o.push(E('circle', { cx: n(src[0]), cy: n(src[1]), r: 5, class: 'f-beam' }));
     o.push(E('text', { x: n(src[0] + 10), y: n(src[1] - 10) }, 'source'));
     // holder and sample along the surface
@@ -104,11 +116,11 @@
     if (xN < cx - hs * k) o.push(E('path', { d: `M${n(xN)} ${Y0}H${n(cx - hs * k)}`, class: 's-over', 'stroke-width': 4 }));
     if (xF > cx + hs * k) o.push(E('path', { d: `M${n(cx + hs * k)} ${Y0}H${n(Math.min(xF, 626))}`, class: 's-over', 'stroke-width': 4 }));
     o.push(E('text', { x: 626, y: Y0 - 10, 'text-anchor': 'end', class: 't-dim' }, 'holder'));
-    o.push(E('text', { x: n(cx - hs * k + 2), y: Y0 + 17, class: 't-safe', style: 'font-size:11px' }, 'sample'));
+    o.push(E('text', { x: cx, 'text-anchor': 'middle', y: Y0 + 17, class: 't-safe', style: 'font-size:11px' }, 'sample'));
     // ω arc
-    const ar = 46;
+    const ar = 46, farX = Math.min(xF, 640);
     o.push(E('path', { d: `M${cx - ar} ${Y0}A${ar} ${ar} 0 0 1 ${n(cx - ar * Math.cos(w))} ${n(Y0 - ar * Math.sin(w))}`, class: 's-dim' }));
-    o.push(E('text', { x: cx - ar - 8, y: Y0 - 8, 'text-anchor': 'end', class: 't-sym', style: 'font-size:14px' }, 'ω'));
+    o.push(E('text', { x: cx - ar - 8, y: n(Y0 - 10 - (Y0 - src[1]) * (farX - cx + 68) / (farX - src[0])), 'text-anchor': 'end', class: 't-sym', style: 'font-size:14px' }, 'ω'));
     // L dimension
     if (finite) {
       o.push(UI.dim(xN, Y0 + 30, xF, Y0 + 30));
@@ -118,7 +130,7 @@
     // ── top view ──
     o.push(E('path', { d: 'M24 298H616', class: 's-hair' }));
     o.push(E('text', { x: 24, y: 322, class: 't-dim' }, 'Top view · round sample'));
-    const r = hs * k, hw = r * 0.42;
+    const r = hs * k, hw = 3 * k;
     o.push(`<defs><clipPath id="tv-in"><circle cx="${cx}" cy="${TY}" r="${n(r)}"/></clipPath><mask id="tv-out"><rect width="640" height="540" fill="#fff"/><circle cx="${cx}" cy="${TY}" r="${n(r)}" fill="#000"/></mask></defs>`);
     o.push(E('rect', { x: n(cx - r - 26), y: n(TY - r - 14), width: n(2 * r + 52), height: n(2 * r + 28), rx: 8, fill: '#1e2026', stroke: '#2c2f37' }));
     o.push(E('circle', { cx, cy: TY, r, fill: '#2a2d35', stroke: '#4a4e58' }));

@@ -37,7 +37,7 @@
   function sideView(o, cx, Y0, omega, e, S, k, colour, label, sub) {
     const w = rad(6 + 0.85 * omega), Dp = 170;
     const src = [cx - Dp * Math.cos(w), Y0 - Dp * Math.sin(w)];
-    const clipX = x => Math.max(cx - 205, Math.min(cx + 205, x));
+    const clipX = x => Math.max(cx - 140, Math.min(cx + 205, x));
     const xN = clipX(cx - e.near * k), xF = Number.isFinite(e.far) ? clipX(cx + e.far * k) : cx + 205;
     o.push(E('path', { d: `M${cx - 210} ${Y0}H${cx + 210}`, class: 's-metal', 'stroke-width': 3 }));
     o.push(E('path', { d: `M${n(cx - S / 2 * k)} ${Y0}H${n(cx + S / 2 * k)}`, class: 's-safe', 'stroke-width': 3 }));
@@ -51,7 +51,7 @@
     const L = e.near + e.far;
     o.push(UI.dim(xN, Y0 + 18, xF, Y0 + 18));
     o.push(E('text', { x: n((xN + xF) / 2), y: Y0 + 36, 'text-anchor': 'middle' },
-      `<tspan class="t-sym" style="font-size:14px">L</tspan><tspan dx="5" class="t-num">${Number.isFinite(L) ? f2(L) + ' mm' : '∞'}${(xN <= cx - 205 || xF >= cx + 205) ? ' · off scale' : ''}</tspan>`));
+      `<tspan class="t-sym" style="font-size:14px">L</tspan><tspan dx="5" class="t-num">${Number.isFinite(L) ? f2(L) + ' mm' : '∞'}${(xN <= cx - 140 || xF >= cx + 205) ? ' · off scale' : ''}</tspan>`));
   }
 
   function renderP() {
@@ -65,26 +65,32 @@
     const need = requiredOpening(target, omega), capped = need > maxA, aUse = Math.min(need, maxA);
     const eProg = ends(aUse, omega), Lprog = eProg.near + eProg.far;
 
-    const o = [], k = 7.6, Y0 = 176;
+    // Use a shared scale for both panels. Only the fixed-beam span can
+    // exceed the 20 mm target range. Changing the target cannot move it.
+    const o = [], k = Math.min(7.6, 125 / eFix.near, 200 / eFix.far), Y0 = 176;
     sideView(o, 240, Y0, omega, eFix, target, k, 't-dim', 'Fixed DS', `opening ${fixedDS}° at every angle`);
     o.push(E('path', { d: 'M480 30V214', class: 's-hair' }));
     sideView(o, 720, Y0, omega, eProg, target, k, capped ? 't-over' : 't-safe', 'Automatic DS',
       capped ? `at its largest opening ${maxA.toFixed(2)}° · needs ${need.toFixed(2)}°` : `opened to ${need.toFixed(3)}° for L = ${target.toFixed(1)} mm`);
 
     // L across the scan
-    const gx0 = 70, gx1 = 920, gy0 = 392, gy1 = 258, Lmax = target * 3;
-    const X = t => gx0 + (t - 2) / 148 * (gx1 - gx0), Y = L => gy0 - Math.min(L, Lmax) / Lmax * (gy0 - gy1);
+    const gx0 = 70, gx1 = 920, gy0 = 392, gy1 = 258, Lmax = 400;
+    const X = t => gx0 + (t - 2) / 148 * (gx1 - gx0), Y = L => gy0 - Math.log1p(L) / Math.log1p(Lmax) * (gy0 - gy1);
     o.push(E('path', { d: 'M24 228H936', class: 's-hair' }));
     o.push(E('path', { d: `M${gx0} ${gy0}H${gx1}M${gx0} ${gy0}V${gy1 - 6}`, class: 's-dim' }));
     o.push(E('path', { d: `M${gx0} ${n(Y(target))}H${gx1}`, class: 's-safe', 'stroke-dasharray': '2 4', opacity: .6 }));
-    o.push(E('text', { x: gx0 - 8, y: n(Y(target) + 4), 'text-anchor': 'end', class: 't-num' }, target.toFixed(0)));
+    // A fixed log(1+L) axis includes the long low-angle footprints.
+    for (const tick of [1, 3, 10, 30, 100]) {
+      o.push(E('text', { x: gx0 - 8, y: n(Y(tick) + 4), 'text-anchor': 'end', class: 't-num' }, String(tick)));
+      o.push(E('path', { d: 'M'+gx0+' '+n(Y(tick))+'H'+gx1, class: 's-hair', opacity: .25 }));
+    }
     o.push(E('text', { x: gx0 - 8, y: gy1 + 4, 'text-anchor': 'end', class: 't-num' }, Lmax.toFixed(0)));
     o.push(E('text', { x: gx0 - 8, y: gy0 + 4, 'text-anchor': 'end', class: 't-num' }, '0'));
-    o.push(E('text', { x: 24, y: 248, class: 't-dim' }, 'L across the scan, mm'));
+    o.push(E('text', { x: 96, y: 246, class: 't-dim' }, 'L across the scan · mm · log(1 + L)'));
     [2, 30, 60, 90, 120, 150].forEach(t => o.push(E('text', { x: n(X(t)), y: gy0 + 16, 'text-anchor': 'middle', class: 't-num', style: 'fill:var(--o-muted)' }, t + '°')));
     const fx = [], px = [];
     let capAt = null;
-    for (let t = 2; t <= 150.01; t += 1) {
+    for (let t = 2; t <= 150.01; t += 0.5) {
       const w = t / 2, lf = lengthFor(fixedDS, w);
       fx.push([X(t), Y(Number.isFinite(lf) && lf > 0 ? lf : Lmax)]);
       const nd = requiredOpening(target, w);
@@ -92,11 +98,11 @@
       px.push([X(t), Y(nd > maxA ? lengthFor(maxA, w) : target)]);
     }
     if (capAt !== null) o.push(E('rect', { x: n(X(capAt)), y: gy1 - 6, width: n(gx1 - X(capAt)), height: gy0 - gy1 + 6, class: 'f-over', opacity: .07 }));
-    if (capAt !== null) o.push(E('text', { x: n(X(capAt) + 6), y: gy1 + 6, class: 't-over', style: 'font-size:11px' }, `largest opening reached · 2θ ≥ ${capAt}°`));
+    if (capAt !== null) o.push(E('text', { x: n(Math.min(gx1 - 205, X(capAt) + 6)), y: gy1 + 6, class: 't-over', style: 'font-size:11px' }, `largest opening reached · 2θ ≥ ${capAt}°`));
     o.push(E('path', { d: P(fx), class: 's-beam', 'stroke-width': 1.6 }));
     o.push(E('path', { d: P(px), class: 's-safe', 'stroke-width': 2 }));
-    o.push(E('text', { x: n(fx[6][0] + 8), y: n(Math.max(fx[6][1], gy1 + 16)), class: 't-beam', style: 'font-size:11px' }, 'fixed'));
-    o.push(E('text', { x: n(X(40)), y: n(Y(target) - 8), class: 't-safe', style: 'font-size:11px' }, 'automatic'));
+    o.push(E('text', { x: n(fx[12][0] + 8), y: n(Math.max(fx[12][1], gy1 + 16)), class: 't-beam', style: 'font-size:11px' }, 'fixed'));
+    o.push(E('text', { x: n(X(40)), y: n(px[76][1] - 8), class: 't-safe', style: 'font-size:11px' }, 'automatic'));
     o.push(E('path', { d: `M${n(X(tth))} ${gy1 - 6}V${gy0}`, class: 's-dim', 'stroke-dasharray': '3 3' }));
     o.push(E('circle', { cx: n(X(tth)), cy: n(Y(Number.isFinite(Lfix) ? Lfix : Lmax)), r: 4, class: 'f-beam' }));
     o.push(E('circle', { cx: n(X(tth)), cy: n(Y(Lprog)), r: 4, class: capped ? 'f-over' : 'f-safe' }));

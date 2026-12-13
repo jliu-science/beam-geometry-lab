@@ -66,6 +66,9 @@
     .calc-feature .qs a:hover .ar, .calc-feature .qs a:focus-visible .ar { color: var(--ink); transform: translateX(2px); }
     @media (max-width: 900px) { .home-grid { grid-template-columns: 1fr; gap: 40px; } }
   </style>
+
+  <link rel="stylesheet" href="assets/mineral.css?v=1">
+  <script defer src="assets/lab.js?v=3"></script>
   <script data-goatcounter="https://beam-geometry-lab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -84,17 +87,18 @@
   <main class="wrap">
     <section class="hero">
       <h1>X-ray optics, made visible</h1>
-      <p class="lede">Interactive diagrams and a sample illumination calculator.</p>
+      <p class="lede">Follow the beam from source to detector. Select an optic to explore.</p>
     </section>
 
     <figure class="vp bp bp-wrap" id="beam-path">
       <span class="vp-tag">Bragg–Brentano · θ–θ</span>
-      <span class="vp-hint">Hover a component · click to open its page</span>
-      <svg id="bp-svg" viewBox="0 92 1200 356" role="img" aria-labelledby="bp-title bp-desc">
+      <span class="vp-hint">Select an optic to explore</span>
+      <svg id="bp-svg" viewBox="0 0 1200 454" role="img" aria-labelledby="bp-title bp-desc">
         <title id="bp-title">Generic Bragg–Brentano powder diffractometer optics</title>
         <desc id="bp-desc">The incident beam runs from the X-ray tube through incident-beam optics, incident Soller slits, a beam mask and the divergence slit to the sample; the diffracted beam runs through the anti-scatter slit and diffracted Soller slits to the detector. Tube and detector make equal angles θ with the sample surface.</desc>
       </svg>
-      <figcaption class="vp-foot">Schematic, not to scale. Which components are fitted, their order and their spacing depend on the instrument.</figcaption>
+      <div class="scan"><button type="button">Pause</button><input aria-label="Incident angle in degrees" type="range" min="12" max="32" step="0.1" value="12"><output></output><label class="rate">Speed <select aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5" selected>0.5×</option><option value="1">1×</option></select></label></div>
+<div class="parts"></div><figcaption class="vp-foot">Schematic, not to scale. Which components are fitted, their order and their spacing depend on the instrument.</figcaption>
     </figure>
 
     <div class="home-grid">
@@ -142,8 +146,8 @@
               <span class="qs-h">Presets</span>
               <ul>
                 <li><a href="generic.html"><span class="pn">Generic</span><span class="pd">Your R · DS · one or two masks</span><span class="ar">→</span></a></li>
-                
-                <li class="qs-note">Your own instrument: enter its radius, divergence slit, Soller slit and mask positions to work out the optics settings for your experiment.</li>
+
+<li class="qs-note">Your own instrument: enter its radius, divergence slit, Soller slit and mask positions to work out the optics settings for your experiment.</li>
               </ul>
             </nav>
           </div>
@@ -155,9 +159,9 @@
   <footer class="site">
     <div class="wrap">
       <div class="colophon">
-        <p class="cite">Cite: <span id="cite-text">Liu, J. (2026). <i>Beam Geometry Lab</i> [Software]. <a href="https://jliu-science.github.io/beam-geometry-lab/" target="_blank" rel="noopener">https://jliu-science.github.io/beam-geometry-lab/</a></span><button type="button" class="cite-copy" id="citeCopy">Copy</button><span class="cite-links"><a class="js-mail" data-u="jliusciencelab" data-d="gmail.com" href="#" title="Questions, feedback or collaboration">Contact</a><span aria-hidden="true">·</span><a href="https://github.com/jliu-science/beam-geometry-lab/issues" target="_blank" rel="noopener">Feedback</a><span aria-hidden="true">·</span><a href="https://orcid.org/0000-0002-1301-057X" target="_blank" rel="noopener" title="ORCID 0000-0002-1301-057X"><svg class="orcid-ic" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><text x="12" y="16.2" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="700" fill="#fff">iD</text></svg>ORCID</a></span></p>
-        <p class="mark">© 2026 J. Liu · Beam Geometry Lab · All rights reserved</p>
-        
+        <p class="cite">Cite: <span id="cite-text">jie (2026). <i>Beam Geometry Lab</i> [Software]. <a href="https://jliu-science.github.io/beam-geometry-lab/" target="_blank" rel="noopener">https://jliu-science.github.io/beam-geometry-lab/</a></span><button type="button" class="cite-copy" id="citeCopy">Copy</button><span class="cite-links"><a class="js-mail" data-u="jliusciencelab" data-d="gmail.com" href="#" title="Questions, feedback or collaboration">Contact</a><span aria-hidden="true">·</span><a href="https://github.com/jliu-science/beam-geometry-lab/issues" target="_blank" rel="noopener">Feedback</a><span aria-hidden="true">·</span><a href="https://orcid.org/0000-0002-1301-057X" target="_blank" rel="noopener" title="ORCID 0000-0002-1301-057X"><svg class="orcid-ic" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#A6CE39"/><text x="12" y="16.2" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="700" fill="#fff">iD</text></svg>ORCID</a></span></p>
+        <p class="mark">© 2026 jie · Beam Geometry Lab · All rights reserved</p>
+
         <p class="note">An independently developed educational resource. Results are geometric estimates and should be checked on the actual instrument.</p>
       </div>
     </div>
@@ -168,7 +172,7 @@
   (function () {
     'use strict';
     var E = UI.el, P = UI.path, n = UI.n;
-    var TH = 20 * Math.PI / 180, S = [600, 388], c = Math.cos(TH), s = Math.sin(TH), deg = 20;
+    var TH = 12 * Math.PI / 180, S = [600, 388], c = Math.cos(TH), s = Math.sin(TH), deg = 12;
     function inc(r) { return [S[0] - r * c, S[1] - r * s]; }   // along the incident arm
     function dif(r) { return [S[0] + r * c, S[1] - r * s]; }   // along the diffracted arm
 
@@ -233,16 +237,17 @@
       var ly = below ? pos[1] + 62 : pos[1] - 62 - (lines - 1) * 15;
       var lab = p[4].map(function (t, i) {
         var sub = p[0] === 'optic' && i === 1;
-        return E('text', { x: n(pos[0]), y: n(ly + i * 15), 'text-anchor': 'middle', class: sub ? 't-dim' : null,
+        return E('text', { x: n(pos[0] - (p[0] === 'optic' ? 48 : 0)), y: n(ly + i * 15), 'text-anchor': 'middle', class: sub ? 't-dim' : null,
           style: sub ? 'font-size:10.5px' : (p[5] ? null : 'fill:var(--o-muted)') }, t);
       }).join('');
       var tick = E('path', { d: below ? 'M' + n(pos[0]) + ' ' + n(pos[1] + 36) + 'V' + n(ly - 13) : 'M' + n(pos[0]) + ' ' + n(ly + (lines - 1) * 15 + 8) + 'V' + n(pos[1] - 38), class: 's-hair' });
       if (p[5]) out.push('<a class="comp" data-comp="' + p[0] + '" href="' + p[5] + '" aria-label="' + p[4].join(' ') + '">' + body + tick + lab + '</a>');
-      else out.push('<g>' + body.replace(/class="o"/g, 'class="s-metal"').replace(/class="m"/g, 'class="f-metal"') + tick + lab + '</g>');
+      else out.push('<g data-part="' + p[0] + '">' + body.replace(/class="o"/g, 'class="s-metal"').replace(/class="m"/g, 'class="f-metal"') + tick + lab + '</g>');
     });
 
     var svg = document.getElementById('bp-svg'), fig = document.getElementById('beam-path');
     svg.insertAdjacentHTML('beforeend', out.join(''));
+    svg.parts = parts;
 
     // learning-path rows light up their components, and components light up their rows
     function hl(ids, on) {
@@ -263,6 +268,6 @@
     });
   })();
   </script>
-  <script src="assets/suite-drawer.js?v=5" defer></script>
+  <script src="assets/suite-drawer.js?v=6" defer></script>
 </body>
 </html>
