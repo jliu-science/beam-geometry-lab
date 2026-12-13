@@ -155,3 +155,22 @@ main .vp .vp-hint{top:12px}
   #g-svg {max-height:51vh}
   #ds-svg {max-height:58vh}
 }
+
+@media (min-width:1024px) {
+  footer.site {margin-top:36px} footer.site .colophon {padding:18px 0 24px;gap:8px 28px} footer.site .mark,footer.site .note {color:#586878;line-height:1.55}
+}
+
+/* Shared citation footer */
+footer.site .colophon {
+  display:flex!important;flex-flow:column nowrap!important;align-items:center!important;
+  gap:5px!important;text-align:center!important;border-top:0!important;
+  padding-block:0 22px!important;font:400 12px/1.5 system-ui,sans-serif!important;color:#586878!important;
+}
+footer.site .colophon::before {content:"";display:block;flex:none;width:72px;height:1px;margin:0 auto 9px;background:linear-gradient(90deg,transparent,#a6b6bf,transparent)}
+footer.site .colophon > * {flex:none!important;margin:0!important;max-width:100%!important;overflow-wrap:anywhere;font-size:12px!important;line-height:1.5!important;color:#586878!important}
+footer.site .colophon .cite-links {display:block!important;margin:3px 0 0!important}
+footer.site .colophon .cite-copy {font:600 12px/1.5 system-ui!important;border:1px solid #b8c6cf!important;padding:1px 9px!important;background:#fff!important;border-radius:14px!important;color:#37556b!important;margin-left:6px!important}
+footer.site .colophon a {color:#37556b!important;text-underline-offset:2px}
+footer.site .colophon :is(.note,.tabular) {order:-1}
+footer.site .colophon::before {order:-2}
+@media(max-width:700px){footer.site .colophon > * {font-size:13px!important}}
