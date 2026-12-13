@@ -214,6 +214,34 @@
     ].join(''));
   }
 
+  ['g-ds', 'g-target'].forEach(function (id) {
+    const input = $(id), slider = $(id + '-range');
+    const ends = slider.nextElementSibling;
+    const unit = id === 'g-ds' ? '°' : ' mm';
+    // Keep manual values outside the default range available without clipping them.
+    const min = +slider.min, max = +slider.max, step = +slider.step;
+    function sync() {
+      const value = input.valueAsNumber;
+      if (!(value > 0)) return;
+      slider.min = Math.min(min, value);
+      slider.max = Math.max(max, value);
+      slider.step = step;
+      slider.value = value;
+      if (+slider.value !== value) {
+        slider.step = 'any';
+        slider.value = value;
+      }
+      ends.firstElementChild.textContent = slider.min + unit;
+      ends.lastElementChild.textContent = slider.max + unit;
+      UI.paintRange(slider);
+    }
+    slider.addEventListener('input', function () {
+      input.value = slider.step === 'any' ? Number(Number(slider.value).toPrecision(5)) : slider.value;
+    });
+    input.addEventListener('input', sync);
+    sync();
+  });
+
   document.querySelectorAll('#g-form input').forEach(function (el) { el.addEventListener(el.type === 'radio' ? 'change' : 'input', render); });
   render();
 })(typeof window !== 'undefined' ? window : globalThis);

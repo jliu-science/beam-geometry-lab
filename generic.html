@@ -66,9 +66,13 @@
               <label><input type="radio" name="g-mode" value="constant">Constant length</label>
             </div>
           </div>
-          <div class="field" id="g-fixed"><label class="field-label" for="g-ds"><span>DS opening <i class="v">α</i></span></label><div class="numbox"><input id="g-ds" type="number" min="0" step="0.05" value="0.2"><span class="unit">°</span></div></div>
-          <div class="two" id="g-const" hidden>
-            <div class="field"><label class="field-label" for="g-target"><span>Target <i class="v">L</i></span></label><div class="numbox"><input id="g-target" type="number" min="0" step="0.5" value="8"><span class="unit">mm</span></div></div>
+          <div class="field" id="g-fixed"><label class="field-label" for="g-ds"><span>DS opening <i class="v">α</i></span></label><div class="numbox"><input id="g-ds" type="number" min="0" step="0.01" value="0.2"><span class="unit">°</span></div>
+              <input class="range" id="g-ds-range" aria-label="DS opening α (°)" type="range" min="0.01" max="2" step="0.01" value="0.2">
+              <div class="field-ends"><span>0.01°</span><span>2°</span></div></div>
+          <div id="g-const" hidden>
+            <div class="field"><label class="field-label" for="g-target"><span>Target <i class="v">L</i></span></label><div class="numbox"><input id="g-target" type="number" min="0" step="0.1" value="8"><span class="unit">mm</span></div>
+              <input class="range" id="g-target-range" aria-label="Target L (mm)" type="range" min="0.1" max="40" step="0.1" value="8">
+              <div class="field-ends"><span>0.1mm</span><span>40mm</span></div></div>
             <div class="field"><label class="field-label" for="g-dsmax"><span>Largest opening<span class="tip" tabindex="0" data-tip="The widest opening your automatic slit allows. Beyond the angle where it is reached, L falls below the target.">?</span></span></label><div class="numbox"><input id="g-dsmax" type="number" min="0" step="0.05" value="1"><span class="unit">°</span></div></div>
           </div>
         </section>
@@ -168,7 +172,7 @@
   </footer>
 
   <script src="assets/ui.js?v=13"></script>
-  <script src="generic.js?v=2"></script>
+  <script src="generic.js?v=3"></script>
   <script src="assets/suite-drawer.js?v=6" defer></script>
 </body>
 </html>
