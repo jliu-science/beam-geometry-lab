@@ -66,36 +66,57 @@ main .vp .vp-hint{top:12px}
  main .vp .readout{grid-template-columns:repeat(2,minmax(0,1fr))}
  main .vp .readout>div{padding:7px 9px}
  main .vp .readout dd{font-size:14px}
- .vp .vp-ctl{padding:10px 12px;gap:7px;grid-template-columns:1fr}
+ .vp .vp-ctl{padding:14px 14px 16px;gap:18px;grid-template-columns:1fr}
  main .vp .status .msg{display:none}
  main .vp .status{padding:9px;font-size:12px;flex-wrap:wrap}
  main .vp .vp-foot{font-size:12px}
 }
+@media(pointer:coarse),(max-width:900px){
+ main figure.vp:has(.vp-ctl) input.range[type=range]{height:40px;touch-action:none}
+ main figure.vp:has(.vp-ctl) input.range[type=range]::-webkit-slider-runnable-track{height:3px}
+ main figure.vp:has(.vp-ctl) input.range[type=range]::-moz-range-track,
+ main figure.vp:has(.vp-ctl) input.range[type=range]::-moz-range-progress{height:3px}
+ main figure.vp:has(.vp-ctl) input.range[type=range]::-webkit-slider-thumb{width:22px;height:22px;margin-top:-9.5px;border-width:2px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+ main figure.vp:has(.vp-ctl) input.range[type=range]::-moz-range-thumb{width:18px;height:18px;border-width:2px;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+ main figure.vp:has(.vp-ctl) input.range[type=range]:active::-webkit-slider-thumb{transform:scale(1.12);box-shadow:0 0 0 6px rgba(244,188,84,.22)}
+ main figure.vp:has(.vp-ctl) .vp-ctl .seg button{min-height:40px}
+}
 @media(orientation:landscape){
  .rotate-tip{display:none}
- .bench>.stage{order:-1}
- main .bench{grid-template-columns:minmax(0,1fr) minmax(280px,34%);gap:22px}
+ main .bench{grid-template-columns:minmax(280px,34%) minmax(0,1fr);gap:22px}
 }
 @media(orientation:landscape) and (max-height:540px){
  .topbar{position:relative}
  .topbar .inner{height:42px}
  main.wrap{padding:0 12px}
- main .hero,main .page-head{padding:9px 0}
+ main .hero,main .page-head{padding:6px 0}
  main .hero .lede,main .hero h1{display:none}
+ main .section:has(>figure.vp){padding-top:4px;margin-top:0}
+ main .section:has(>figure.vp) h2{font-size:18px;margin-bottom:4px}
+ main .section:has(>figure.vp)>p{display:none}
+ main figure.vp:has(.vp-ctl){margin-top:4px!important}
  #bp-svg{max-height:53dvh}
  .scan{padding:4px 14px}
- main .bench{grid-template-columns:minmax(0,1fr) minmax(220px,34%);gap:12px}
+ main .bench{grid-template-columns:minmax(220px,34%) minmax(0,1fr);gap:12px}
  main .bench>.stage{top:4px;margin:0;padding:0}
  main .bench>.stage .vp>svg{max-height:calc(100dvh - 140px)}
- main figure.vp:has(.vp-ctl){display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,32%);align-items:center;scroll-margin:4px}
- figure.vp>.vp-ctl{grid-column:2;grid-row:2;grid-template-columns:1fr;max-height:65dvh;overflow-y:auto;padding:10px;gap:8px;border:0;border-left:1px solid var(--vp-line)}
- figure.vp>svg:not(#bp-svg){grid-column:1;grid-row:2;max-height:65dvh}
- figure.vp>:is(.vp-tag,.status,.readout,.vp-foot){grid-column:1/-1}
+ main figure.vp:has(.vp-ctl){display:grid;grid-template-columns:minmax(204px,30%) minmax(0,1fr);align-items:stretch;scroll-margin:4px}
+ figure.vp:has(.vp-ctl)>:is(.vp-tag,.status){grid-column:1/-1;grid-row:1}
+ figure.vp>.vp-ctl{grid-column:1;grid-row:2;grid-template-columns:1fr;align-content:center;max-height:66dvh;overflow-y:auto;padding:8px 12px;gap:14px;border:0;border-right:1px solid var(--vp-line);background:rgba(8,20,31,.36)}
+ figure.vp:has(.vp-ctl)>svg:not(#bp-svg){grid-column:2;grid-row:2;align-self:center;max-height:calc(100dvh - 154px)}
+ figure.vp:has(.vp-ctl)>.ray-tools{grid-column:1/-1;grid-row:3;padding:4px 10px;gap:8px;border-top:1px solid var(--vp-line)}
+ figure.vp:has(.vp-ctl)>.ray-tools button,figure.vp:has(.vp-ctl)>.ray-tools select{padding:4px 10px;font-size:12px}
+ figure.vp:has(.vp-ctl)>.ray-tools small{display:none}
+ figure.vp:has(.vp-ctl)>.readout{grid-column:1/-1;grid-row:4}
+ figure.vp:has(.vp-ctl)>.vp-foot{grid-column:1/-1;grid-row:5;display:none}
+ main figure.vp:has(.vp-ctl) input.range[type=range]{height:34px}
  main .vp .status{padding:6px 10px}
  main .vp .status .msg{display:none}
  main .vp .readout{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
- main .vp .readout>div{padding:5px 8px}
- main .vp .readout dd{font-size:14px}
+ main .vp .readout>div{padding:4px 8px}
+ main .vp .readout.inline>div{gap:6px;padding:4px 8px}
+ main .vp .readout.inline dt{font-size:11px}
+ main .vp .readout dd,main .vp .readout.inline dd{font-size:13px}
  main .vp .readout dt{margin-bottom:2px}
  main .vp .vp-foot{padding:6px 10px}
  .vp-ctl .field-ends{display:none}
@@ -150,8 +171,31 @@ main .vp .vp-hint{top:12px}
   main .controls {font-size:14px}
   main .controls fieldset {padding-block:8px}
   main .controls input:not([type=range]), main .controls select {font-size:14px;padding-block:5px}
-  #mk-svg, #sol-svg, #arc-svg {max-height:43vh}
-  #pds-svg, #as-svg {max-height:48vh}
+  /* Beam Masks, Fixed & Automatic DS, Soller slits: controls on the left of the live diagram so sliders, beam path and intensity curve stay simultaneously visible at 1280x720 and 1366x768 */
+  main figure.vp:has(.vp-ctl) {
+    display:grid;grid-template-columns:minmax(228px,258px) minmax(0,1fr);align-items:stretch;margin-top:12px!important
+  }
+  main figure.vp:has(.vp-ctl) > :is(.vp-tag,.status) {grid-column:1/-1;grid-row:1}
+  main figure.vp:has(.vp-ctl) > .vp-ctl {
+    grid-column:1;grid-row:2;grid-template-columns:1fr;align-content:center;
+    gap:16px;padding:14px 16px;border-top:0;border-right:1px solid var(--vp-line);
+    background:rgba(8,20,31,.38)
+  }
+  main figure.vp:has(.vp-ctl) > svg:not(#bp-svg) {
+    grid-column:2;grid-row:2;align-self:center;width:100%;height:auto
+  }
+  main figure.vp:has(.vp-ctl) > .ray-tools {
+    grid-column:1/-1;grid-row:3;border-top:1px solid var(--vp-line);padding:6px 14px
+  }
+  main figure.vp:has(.vp-ctl) > .ray-tools button,
+  main figure.vp:has(.vp-ctl) > .ray-tools select {padding:5px 10px;font-size:12.5px}
+  main figure.vp:has(.vp-ctl) > .readout {grid-column:1/-1;grid-row:4}
+  main figure.vp:has(.vp-ctl) > .readout > div {padding:8px 14px}
+  main figure.vp:has(.vp-ctl) > .readout.inline dd {font-size:16px}
+  main figure.vp:has(.vp-ctl) > .vp-foot {grid-column:1/-1;grid-row:5;padding:8px 14px 10px;font-size:11px;line-height:1.45}
+  main figure.vp:has(.vp-ctl) > .status {padding:10px 14px}
+  #mk-svg, #sol-svg, #arc-svg {max-height:46vh}
+  #pds-svg, #as-svg {max-height:49vh}
   #g-svg {max-height:51vh}
   #ds-svg {max-height:58vh}
 }
