@@ -21,6 +21,14 @@
     }
     .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 40px; margin-top: 20px; }
     @media (max-width: 760px) { .split { grid-template-columns: 1fr; } }
+    .ray-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:#102332;color:#cee0e8;font-size:12px}
+    .ray-tools button,.ray-tools select{font:600 13px var(--sans);border:1px solid #43626c;background:#173440;color:#9ceadb;border-radius:7px;padding:8px 12px}
+    .ray-tools button{background:#48ceb8;color:#102332;cursor:pointer}
+    #mk-svg .ray{stroke-dasharray:6 114;animation:ray-pass 1.15s linear infinite;stroke-width:1.35;fill:none;pointer-events:none}
+    @keyframes ray-pass{to{stroke-dashoffset:-120}}
+    #mk-svg.still .ray{animation-play-state:paused}
+    main figure.vp>.ray-tools{grid-column:1/-1}
+    @media(max-width:600px){.ray-tools{gap:6px;padding:6px 8px}.ray-tools small{flex-basis:100%}}
   </style>
 
   <link rel="stylesheet" href="assets/mineral.css?v=1">
@@ -52,14 +60,19 @@
           <title id="mk-title">Axial view: two beam masks shape the beam width at the sample</title>
           <desc id="mk-desc">Axial view of a line source of finite length, a Soller stack of acceptance 0.02 rad, Mask 1, Mask 2 and the sample plane. After the masks the beam has a fully lit core and partly lit penumbra on each side. Beside the sample plane, the computed intensity across the sample shows the core, the width W and the full footprint F, with weak tails beyond; parts of the beam outside the sample fall on the holder.</desc>
         </svg>
+        <div class="ray-tools">
+          <button type="button" id="ray-play">Pause rays</button>
+          <label>Speed <select id="ray-rate"><option value="0.125">0.125×</option><option value="0.25">0.25×</option><option value="0.5" selected>0.5×</option><option value="1">1×</option></select></label>
+          <small>Illustrative rays · gold reaches the sample · coral stops at a mask or holder</small>
+        </div>
         <div class="vp-ctl">
           <div class="field">
             <label class="field-label" for="m1"><span>Mask 1 opening</span><span class="num"><span id="m1-out">10.0</span> mm</span></label>
-            <input class="range" id="m1" type="range" min="1" max="20" step="0.5" value="10">
+            <input class="range" id="m1" type="range" min="1" max="20" step="0.1" value="10">
           </div>
           <div class="field">
             <label class="field-label" for="m2"><span>Mask 2 opening</span><span class="num"><span id="m2-out">6.0</span> mm</span></label>
-            <input class="range" id="m2" type="range" min="1" max="20" step="0.5" value="6">
+            <input class="range" id="m2" type="range" min="1" max="20" step="0.1" value="6">
           </div>
         </div>
         <dl class="readout fine inline">
@@ -160,6 +173,34 @@
       o.push(E('path', { d: P(outer, true), class: 'f-beam', opacity: .13 }));
       o.push(E('path', { d: P(inner, true), class: 'f-beam', opacity: .26 }));
       o.push(E('path', { d: P(planes.map(function (p) { return [X(p.x), Y(-p.e.foot)]; })) + P(planes.map(function (p) { return [X(p.x), Y(p.e.foot)]; })), class: 's-beam', 'stroke-width': 1, opacity: .55 }));
+      const fan = o.join('');
+      o.length = 0;
+      // Sample straight rays inside the accepted angular band. Stop each
+      // ray at its first interception, before painting the hardware on top.
+      for (let i = 0; i < 80; i++) {
+        const z = S * (2 * (i + 0.5) / 80 - 1);
+        const slope = T * (2 * ((i * 0.618033989 + 0.25) % 1) - 1);
+        const atX = x => z + x * slope;
+        // Do not draw paths through the schematic Soller plates.
+        const channel = x => Math.floor(atX(x) / 2.6);
+        if (channel(14) !== channel(54)) continue;
+        const end = Math.abs(atX(X1)) > a1 ? X1 : Math.abs(atX(X2)) > a2 ? X2 : XS;
+        const hit = end === XS && Math.abs(atX(end)) <= HALF_SAMPLE;
+        const colour = hit ? '#ffcf70' : '#ff967c';
+        let ray = paths[i];
+        if (!ray) {
+          ray = paths[i] = document.createElementNS(rays.namespaceURI, 'path');
+          ray.setAttribute('class', 'ray');
+          ray.style.animationDelay = -((i*37)%101)/100 + 's';
+          layer.append(ray);
+        }
+        if (ray.dataset.end !== String(end)) {
+          ray.dataset.end = end;
+          ray.setAttribute('d', P([[X(0),Y(z)],[X(end),Y(atX(end))]]));
+          ray.setAttribute('stroke', colour);
+          ray.setAttribute('opacity', hit ? .94 : .68);
+        }
+      }
       // source
       o.push(E('rect', { x: X(0) - 4, y: Y(-S), width: 8, height: Y(S) - Y(-S), rx: 2, class: 'f-beam' }));
       o.push(E('text', { x: X(0), y: 300, 'text-anchor': 'middle' }, 'source'));
@@ -221,9 +262,8 @@
       o.push(E('text', { x: px0 + 4, y: 300, class: 't-over', style: 'font-size:11px' }, '■ on the holder'));
       o.push(E('text', { x: px0 + 4, y: 315, class: 't-dim' }, 'weak tails are illustrative'));
 
-      var svg = $('mk-svg');
-      svg.querySelectorAll(':scope > :not(title):not(desc)').forEach(function (x) { x.remove(); });
-      svg.insertAdjacentHTML('beforeend', o.join(''));
+      backdrop.innerHTML = fan;
+      foreground.innerHTML = o.join('');
 
       var core = 2 * halfCore, W = 2 * halfW, F = 2 * at.foot;
       var show = function (v) { return v.toFixed(2) + '<small>mm</small>'; };
@@ -240,7 +280,26 @@
       else { st.className = 'status ok'; $('status-text').textContent = 'Beam stays on the sample'; $('message').textContent = 'F and its tails fit within 13 mm'; }
     }
     ['m1', 'm2'].forEach(function (id) { $(id).addEventListener('input', render); });
+    const rays = $('mk-svg'), play = $('ray-play');
+    const paths = [];
+    const [backdrop, layer, foreground] = Array.from({length:3}, () => {
+      const group = document.createElementNS(rays.namespaceURI, 'g');
+      rays.append(group);
+      return group;
+    });
+    function pauseRays(paused) {
+      rays.classList.toggle('still', paused);
+      play.textContent = paused ? 'Play rays' : 'Pause rays';
+    }
+    play.onclick = () => pauseRays(!rays.classList.contains('still'));
+    function applyRate() {
+      const rate = Number($('ray-rate').value);
+      layer.getAnimations({subtree:true}).forEach(a => a.updatePlaybackRate(rate));
+    }
+    $('ray-rate').onchange = applyRate;
+    pauseRays(matchMedia('(prefers-reduced-motion: reduce)').matches);
     render();
+    applyRate();
   })();
   </script>
   <script src="assets/suite-drawer.js?v=6" defer></script>
