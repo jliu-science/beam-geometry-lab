@@ -1,4 +1,5 @@
 :root{
+ --wrap:1580px;
  --paper:#f4f6f5;--paper-2:#e7efee;--ink:#12283e;--ink-2:#364d61;--muted:#526779;--faint:#57707e;
  --jade:#00786e;--accent:#096f68;--line:#d8e2e4;--line-strong:#aac1c8;--radius:12px;
  --vp-bg:radial-gradient(ellipse at 50% 76%,#142c3d,#0b1520 78%);--vp-line:#273d4d;
@@ -217,6 +218,14 @@ main .vp .vp-hint{top:12px}
   main figure.vp:has(.vp-ctl) > .status {padding:10px 14px}
   #mk-svg, #sol-svg, #arc-svg {max-height:46vh}
   #pds-svg, #as-svg {max-height:49vh}
+}
+@media (min-width: 1400px) {
+  .topbar .inner, .wrap, .sd-inner {padding-inline:48px}
+  #bp-svg {max-height:54vh}
+  main .home-grid {gap:clamp(36px,3.4vw,60px)}
+  main .bench {grid-template-columns:clamp(340px,29%,440px) minmax(0,1fr);gap:36px}
+  main figure.vp:has(.vp-ctl) {grid-template-columns:minmax(250px,296px) minmax(0,1fr)}
+  #mk-svg, #sol-svg, #arc-svg, #pds-svg, #as-svg {max-height:54vh}
 }
 
 @media (min-width:1024px) {
