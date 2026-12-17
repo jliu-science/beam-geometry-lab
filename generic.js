@@ -192,6 +192,8 @@
     var cx = 270, cy = 168, s = 236 / span, rr = D * s / 2, hl = L * s / 2, hf = F * s / 2, hw = W * s / 2;
     var box = function (h, extra) { return E('rect', Object.assign({ x: n(cx - hl), y: n(cy - h), width: n(2 * hl), height: n(2 * h) }, extra)); };
     var below = Math.max(rr, hf), right = Math.max(rr, hl);
+    var leftEdge = cx - Math.max(rr + 9, hl);
+    var ax2 = Math.max(88, leftEdge - 18), ax1 = Math.max(16, ax2 - 68);
     svg.insertAdjacentHTML('beforeend', [
       '<defs><clipPath id="g-in"><circle cx="' + cx + '" cy="' + cy + '" r="' + n(rr) + '"/></clipPath><mask id="g-out"><rect width="540" height="340" fill="#fff"/><circle cx="' + cx + '" cy="' + cy + '" r="' + n(rr) + '" fill="#000"/></mask></defs>',
       E('circle', { cx: cx, cy: cy, r: rr + 9, fill: '#1e2026', stroke: '#2c2f37' }),
@@ -201,16 +203,17 @@
       box(hw, { class: 'f-beam', opacity: .42, 'clip-path': 'url(#g-in)' }),
       box(hf, { class: r.fits ? 's-beam' : 's-over', fill: 'none', 'stroke-width': 1.4 }),
       E('path', { d: 'M' + n(cx - hl) + ' ' + n(cy + hf) + 'L' + n(cx + hl) + ' ' + n(cy - hf), class: r.fits ? 's-dim' : 's-over', 'stroke-dasharray': '2 4' }),
-      E('path', { d: 'M28 ' + cy + 'H62', class: 's-beam', 'stroke-width': 1.2 }), E('path', { d: 'M62 ' + cy + 'l-6 -3.5v7z', class: 'f-beam' }),
+      E('path', { d: 'M' + n(ax1) + ' ' + cy + 'H' + n(ax2 - 9), class: 's-beam', 'stroke-width': 2.6, 'stroke-linecap': 'round' }),
+      E('path', { d: 'M' + n(ax2) + ' ' + cy + 'l-12 -5v10z', class: 'f-beam' }),
       E('path', { d: 'M20 45V39H79V45', class: 's-dim' }),
       E('text', { x: 20, y: 31, class: 't-dim' }, (span / 4) + ' mm'),
-      E('text', { x: 28, y: cy - 10, class: 't-dim' }, 'beam'),
+      E('text', { x: n((ax1 + ax2) / 2), y: cy - 14, 'text-anchor': 'middle', class: 't-beam-lbl', style: 'font-size:16px;font-weight:600' }, 'beam'),
       UI.dim(n(cx - hl), n(cy + below + 18), n(cx + hl), n(cy + below + 18)),
-      E('text', { x: cx, y: n(cy + below + 36), 'text-anchor': 'middle' }, '<tspan class="t-sym" style="font-size:15px">L</tspan><tspan dx="6" class="t-num">' + f2(L) + '</tspan>'),
+      E('text', { x: cx, y: n(cy + below + 38), 'text-anchor': 'middle' }, '<tspan class="t-sym" style="font-size:16px">L</tspan><tspan dx="6" class="t-num">' + f2(L) + ' mm</tspan>'),
       UI.dim(n(cx + right + 20), n(cy - hf), n(cx + right + 20), n(cy + hf)),
-      E('text', { x: n(cx + right + 30), y: cy + 5 }, '<tspan class="t-sym" style="font-size:15px">F</tspan><tspan dx="6" class="t-num">' + f2(F) + '</tspan>'),
-      E('text', { x: n(cx + right + 30), y: cy + 24, class: 't-dim' }, 'W ' + f2(W)),
-      E('text', { x: cx, y: n(cy - below - 18), 'text-anchor': 'middle' }, '<tspan class="t-sym" style="font-size:15px">D</tspan><tspan dx="6" class="t-num">' + f2(D) + '</tspan>')
+      E('text', { x: n(cx + right + 30), y: cy + 5 }, '<tspan class="t-sym" style="font-size:16px">F</tspan><tspan dx="6" class="t-num">' + f2(F) + '</tspan>'),
+      E('text', { x: n(cx + right + 30), y: cy + 25, class: 't-dim' }, 'W ' + f2(W)),
+      E('text', { x: cx, y: n(cy - below - 18), 'text-anchor': 'middle' }, '<tspan class="t-sym" style="font-size:16px">D</tspan><tspan dx="6" class="t-num">' + f2(D) + ' mm</tspan>')
     ].join(''));
   }
 

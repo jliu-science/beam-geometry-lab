@@ -164,7 +164,9 @@
     // legend
     const lg = (y, cls, op, txt) => E('rect', { x: 870, y: y - 9, width: 12, height: 10, rx: 2, class: cls, opacity: op }) + E('text', { x: 888, y, style: 'font-size:11px' }, txt);
     o.push(lg(110, 'f-beam', .6, 'irradiated') + lg(132, 'f-safe', .3, 'observed') + lg(154, 'f-safe', .8, 'measured'));
-    o.push(E('text', { x: 560, y: 80, class: 't-dim' }, 'beam →'));
+    o.push(E('path', { d: `M518 ${ty}H577`, class: 's-beam', 'stroke-width': 2.6, 'stroke-linecap': 'round' }) +
+           E('path', { d: `M586 ${ty}l-12 -5v10z`, class: 'f-beam' }) +
+           E('text', { x: 552, y: ty - 14, 'text-anchor': 'middle', class: 't-beam-lbl', style: 'font-size:16px;font-weight:600' }, 'beam'));
     const svg = $('as-svg');
     svg.querySelectorAll(':scope > :not(title):not(desc)').forEach(x => x.remove());
     svg.insertAdjacentHTML('beforeend', o.join(''));

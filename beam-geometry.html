@@ -22,7 +22,7 @@
   </style>
 
   <link rel="stylesheet" href="assets/mineral.css?v=4">
-  <script defer src="assets/lab.js?v=3"></script>
+  <script defer src="assets/lab.js?v=4"></script>
   <script data-goatcounter="https://beam-geometry-lab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -162,17 +162,20 @@
       o.push(box(hf, { class: dF <= D ? 's-beam' : 's-over', fill: 'none', 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }));
       o.push(box(hw, { class: dW <= D ? 's-beam' : 's-over', fill: 'none', 'stroke-width': 1.4 }));
       o.push(E('path', { d: 'M' + n(cx - hl) + ' ' + n(cy + hf) + 'L' + n(cx + hl) + ' ' + n(cy - hf), class: dF <= D ? 's-dim' : 's-over', 'stroke-dasharray': '2 4' }));
-      o.push(E('path', { d: 'M24 ' + cy + 'H58', class: 's-beam', 'stroke-width': 1.2 }) + E('path', { d: 'M58 ' + cy + 'l-6 -3.5v7z', class: 'f-beam' }));
-      o.push(E('text', { x: 24, y: cy - 10, class: 't-dim' }, 'beam'));
+      var leftEdge = cx - Math.max(r + 9, hl);
+      var ax2 = Math.max(88, leftEdge - 18), ax1 = Math.max(16, ax2 - 68);
+      o.push(E('path', { d: 'M' + n(ax1) + ' ' + cy + 'H' + n(ax2 - 9), class: 's-beam', 'stroke-width': 2.6, 'stroke-linecap': 'round' }) +
+             E('path', { d: 'M' + n(ax2) + ' ' + cy + 'l-12 -5v10z', class: 'f-beam' }));
+      o.push(E('text', { x: n((ax1 + ax2) / 2), y: cy - 14, 'text-anchor': 'middle', class: 't-beam-lbl', style: 'font-size:16px;font-weight:600' }, 'beam'));
       var below = Math.max(r, hf);
       o.push(UI.dim(n(cx - hl), n(cy + below + 18), n(cx + hl), n(cy + below + 18)));
-      o.push(E('text', { x: cx, y: n(cy + below + 36), 'text-anchor': 'middle' }, '<tspan class="t-sym" style="font-size:15px">L</tspan><tspan dx="6" class="t-num">' + f2(L) + '</tspan>'));
-      var right = Math.max(r, hl);
-      o.push(UI.dim(n(cx + right + 18), n(cy - hw), n(cx + right + 18), n(cy + hw)));
-      o.push(UI.dim(n(cx + right + 44), n(cy - hf), n(cx + right + 44), n(cy + hf)));
-      o.push(E('text', { x: n(cx + right + 18), y: n(cy - Math.max(hw, 8) - 8), 'text-anchor': 'middle', class: 't-sym', style: 'font-size:14px' }, 'W'));
-      o.push(E('text', { x: n(cx + right + 44), y: n(cy - Math.max(hf, 8) - 8), 'text-anchor': 'middle', class: 't-sym', style: 'font-size:14px' }, 'F'));
-      o.push(E('text', { x: cx, y: n(cy - below - 20), 'text-anchor': 'middle' }, '<tspan class="t-sym" style="font-size:15px">D</tspan><tspan dx="6" class="t-num">' + f2(D) + '</tspan>'));
+      o.push(E('text', { x: cx, y: n(cy + below + 38), 'text-anchor': 'middle' }, '<tspan class="t-sym" style="font-size:16px">L</tspan><tspan dx="6" class="t-num">' + f2(L) + ' mm</tspan>'));
+      var right = Math.max(r, hl), wx = cx + right + 20, fx = cx + right + 54;
+      o.push(UI.dim(n(wx), n(cy - hw), n(wx), n(cy + hw)));
+      o.push(UI.dim(n(fx), n(cy - hf), n(fx), n(cy + hf)));
+      o.push(E('text', { x: n(wx), y: n(cy - Math.max(hw, 8) - 10), 'text-anchor': 'middle', class: 't-sym', style: 'font-size:16px' }, 'W'));
+      o.push(E('text', { x: n(fx), y: n(cy - Math.max(hf, 8) - 10), 'text-anchor': 'middle', class: 't-sym', style: 'font-size:16px' }, 'F'));
+      o.push(E('text', { x: cx, y: n(cy - below - 20), 'text-anchor': 'middle' }, '<tspan class="t-sym" style="font-size:16px">D</tspan><tspan dx="6" class="t-num">' + f2(D) + ' mm</tspan>'));
       var svg = $('g-svg');
       svg.querySelectorAll(':scope > :not(title)').forEach(function (x) { x.remove(); });
       svg.insertAdjacentHTML('beforeend', o.join(''));
@@ -182,5 +185,6 @@
   })();
   </script>
   <script src="assets/suite-drawer.js?v=6" defer></script>
+  <script src="assets/suite-theme.js?v=2" defer></script>
 </body>
 </html>

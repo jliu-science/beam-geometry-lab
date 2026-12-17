@@ -139,8 +139,11 @@
     o.push(E('rect', Object.assign({ class: 'f-over', opacity: .55, mask: 'url(#tv-out)' }, pr)));
     o.push(E('rect', Object.assign({ class: finite && xN >= cx - r - 0.5 && xF <= cx + r + 0.5 ? 's-beam' : 's-over', fill: 'none', 'stroke-width': 1.2 }, pr)));
     o.push(E('path', { d: `M${n(xN)} ${n(TY - hw)}V${n(TY + hw)}`, class: 's-hair' }));
-    o.push(E('path', { d: `M40 ${TY}H84`, class: 's-beam', 'stroke-width': 1.2 }), E('path', { d: `M84 ${TY}l-6 -3.5v7z`, class: 'f-beam' }));
-    o.push(E('text', { x: 40, y: TY - 10, class: 't-dim' }, 'beam'));
+    const leftEdge = cx - r - 26;
+    const ax2 = Math.max(96, leftEdge - 16), ax1 = Math.max(20, ax2 - 68);
+    o.push(E('path', { d: `M${n(ax1)} ${TY}H${n(ax2 - 9)}`, class: 's-beam', 'stroke-width': 2.6, 'stroke-linecap': 'round' }),
+           E('path', { d: `M${n(ax2)} ${TY}l-12 -5v10z`, class: 'f-beam' }));
+    o.push(E('text', { x: n((ax1 + ax2) / 2), y: TY - 14, 'text-anchor': 'middle', class: 't-beam-lbl', style: 'font-size:16px;font-weight:600' }, 'beam'));
     o.push(UI.dim(n(cx + r + 40), n(TY - hw), n(cx + r + 40), n(TY + hw)));
     o.push(E('text', { x: n(cx + r + 48), y: TY + 4 }, '<tspan class="t-sym" style="font-size:14px">W</tspan><tspan dx="5" class="t-dim">beam mask</tspan>'));
     o.push(E('text', { x: cx, y: n(TY + r + 32), 'text-anchor': 'middle', class: 't-dim' }, `sample ${S.toFixed(1)} mm`));

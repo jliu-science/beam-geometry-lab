@@ -32,7 +32,7 @@
   </style>
 
   <link rel="stylesheet" href="assets/mineral.css?v=4">
-  <script defer src="assets/lab.js?v=3"></script>
+  <script defer src="assets/lab.js?v=4"></script>
   <script data-goatcounter="https://beam-geometry-lab.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -254,10 +254,12 @@
       o.push(E('text', { x: n(PX(max * 0.5)), y: 40, 'text-anchor': 'middle', class: 't-num', style: 'fill:var(--o-muted)' }, '½'));
       o.push(E('text', { x: n(PX(max)), y: 40, 'text-anchor': 'middle', class: 't-num', style: 'fill:var(--o-muted)' }, '1'));
       // brackets: core, FWHM, footprint
-      (halfCore > 0 ? [[halfCore, 'core', 's-beam', 't-beam', 852]] : []).concat([[halfW, 'W', 's-safe', 't-safe', 892], [at.foot, 'F', 's-ink', 't-ink', 930]]).forEach(function (b) {
+      var ox = 852, xStep = (halfCore > 0 && Math.abs(halfW - halfCore) < 1.2) ? 44 : 40;
+      (halfCore > 0 ? [[halfCore, 'core', 's-beam', 't-beam', ox]] : []).concat([[halfW, 'W', 's-safe', 't-safe', ox + xStep], [at.foot, 'F', 's-ink', 't-ink', ox + 2 * xStep]]).forEach(function (b) {
         var cls = b[2] === 's-ink' ? 's-dim' : b[2];
-        o.push(UI.dim(b[4], Y(-b[0]), b[4], Y(b[0]), cls));
-        o.push(E('text', { x: b[4], y: Y(-b[0]) - 8, 'text-anchor': 'middle', class: b[3] === 't-ink' ? 't-ink' : b[3], style: 'font-size:12px' }, b[1]));
+        var xPos = Math.min(b[4], 938);
+        o.push(UI.dim(xPos, Y(-b[0]), xPos, Y(b[0]), cls));
+        o.push(E('text', { x: xPos, y: Y(-b[0]) - 9, 'text-anchor': 'middle', class: b[3] === 't-ink' ? 't-ink' : b[3], style: 'font-size:13.5px;font-weight:600' }, b[1]));
       });
       o.push(E('text', { x: px0 + 4, y: 300, class: 't-over', style: 'font-size:11px' }, '■ on the holder'));
       o.push(E('text', { x: px0 + 4, y: 315, class: 't-dim' }, 'weak tails are illustrative'));
@@ -303,5 +305,6 @@
   })();
   </script>
   <script src="assets/suite-drawer.js?v=6" defer></script>
+  <script src="assets/suite-theme.js?v=2" defer></script>
 </body>
 </html>

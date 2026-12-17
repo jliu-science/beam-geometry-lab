@@ -16,7 +16,7 @@
     line.after(exit);
     const moving = svg.querySelector('.flow'), returnFlow = moving?.cloneNode();
     if (moving) moving.after(returnFlow);
-    for (const el of [fanB, edgesB, exit, returnFlow]) if(el) el.style.setProperty('--o-beam','#48ceb8');
+    for (const el of [fanB, edgesB, exit, returnFlow]) if(el) el.style.setProperty('--o-beam','var(--o-safe)');
     const draw = () => {
       const t = +slider.value, rad = t*Math.PI/180, c=Math.cos(rad), s=Math.sin(rad);
       const xy = (side,r) => [600+side*r*c,388-r*s];
